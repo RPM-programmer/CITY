@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      style="
+        background: #0f172a;
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #1e293b;
+        max-width: 750px;
+        margin: 20px auto;
+        font-family: monospace;
+        color: #f8fafc;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+          flex-wrap: wrap;
+          gap: 8px;
+        "
+      >
+        <span style="color: #38bdf8; font-weight: bold"
+          >🚓 КАРТА СЕКТОРОВ ГАИ // CITY</span
+        >
+        <div>
+          <button
+            onclick="drawDefaultSectors()"
+            style="
+              background: #1e3a8a;
+              color: #fff;
+              border: 1px solid #38bdf8;
+              padding: 4px 10px;
+              border-radius: 4px;
+              cursor: pointer;
+            "
+          >
+            Показать участки
+          </button>
+          <button
+            onclick="clearCanvas()"
+            style="
+              background: #334155;
+              color: #fff;
+              border: none;
+              padding: 4px 10px;
+              border-radius: 4px;
+              cursor: pointer;
+            "
+          >
+            Очистить
+          </button>
+        </div>
+      </div>
+
+      <!-- Контейнер: картинка снизу, прозрачный canvas строго поверх -->
+      <div
+        style="
+          position: relative;
+          width: 100%;
+          border-radius: 8px;
+          overflow: hidden;
+          border: 1px solid #38bdf8;
+        "
+      >
+        <img
+          id="cityMapImg"
+          src="/icon/карта.png"
+          alt="Карта города"
+          style="width: 100%; display: block"
+          onload="initCanvas()"
+        />
+        <canvas
+          id="gaiOverlay"
+          style="
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+          "
+        ></canvas>
+      </div>
+
+      <p
+        style="
+          font-size: 12px;
+          color: #94a3b8;
+          margin-top: 8px;
+          margin-bottom: 0;
+        "
+      >
+        💡 Нажми на любое место карты, чтобы поставить временный пост ГАИ.
+      </p>
+    </div>
+
+    <script>
+      const img = document.getElementById("cityMapImg");
+      const canvas = document.getElementById("gaiOverlay");
+      const ctx = canvas.getContext("2d");
+
+      // Подгоняем внутреннее разрешение canvas под реальный размер картинки
+      function initCanvas() {
+        canvas.width = img.naturalWidth || 800;
+        canvas.height = img.naturalHeight || 900;
+        drawDefaultSectors();
+      }
+
+      // Пример отрисовки двух патрульных участков ГАИ
+      function drawDefaultSectors() {
+        clearCanvas();
+
+        // Участок №1 (Северный: пр. Независимости и ул. Волоха)
+        ctx.fillStyle = "rgba(56, 189, 248, 0.25)"; // полупрозрачный голубой
+        ctx.strokeStyle = "#38BDF8";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.rect(
+          canvas.width * 0.42,
+          canvas.height * 0.18,
+          canvas.width * 0.35,
+          canvas.height * 0.28,
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText(
+          "СЕКТОР №1 (ГАИ)",
+          canvas.width * 0.45,
+          canvas.height * 0.23,
+        );
+
+        // Участок №2 (Южный: пр. Жукова и пр. Дзержинского)
+        ctx.fillStyle = "rgba(245, 158, 11, 0.25)"; // полупрозрачный янтарный
+        ctx.strokeStyle = "#F59E0B";
+        ctx.beginPath();
+        ctx.rect(
+          canvas.width * 0.35,
+          canvas.height * 0.47,
+          canvas.width * 0.48,
+          canvas.height * 0.25,
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#FDE68A";
+        ctx.fillText(
+          "СЕКТОР №2 (ЦЕНТР)",
+          canvas.width * 0.48,
+          canvas.height * 0.52,
+        );
+      }
+
+      function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Постановка поста ДПС по клику или тапу на телефоне
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
+
+        // Рисуем мигалку (красно-синий кружок поста)
+        ctx.fillStyle = "#EF4444";
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 16px monospace";
+        ctx.fillText("ПОСТ ГАИ", x + 16, y + 6);
+      });
+    </script>
+  </body>
+</html>
