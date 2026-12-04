@@ -2,7 +2,6 @@ const Express = require("express");
 const app = Express();
 const path = require("path");
 const public = path.join(__dirname, "..", "public");
-const chalk = require("chalk-palette");
 const news = require("./db/database.js");
 const game = require("./db/readGame.js");
 const logger = require("custom-color-logs").print;

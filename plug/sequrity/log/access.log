@@ -263,3 +263,5 @@
 [2026-12-02T16:38:24.814Z] IP: 46.53.248.243 | GET /icon/image.png | Status: 304 | 0ms
 [2026-12-02T16:38:24.908Z] IP: 46.53.248.243 | GET /api/data | Status: 304 | 1ms
 [2026-12-02T16:38:26.126Z] IP: 46.53.248.243 | GET /bank/home.html | Status: 200 | 64ms
+[2026-12-04T17:00:33.182Z] IP: 127.0.0.1 | GET /home | Status: 200 | 7ms
+[2026-12-04T17:01:02.603Z] IP: 127.0.0.1 | GET /game/off | Status: 200 | 2ms
