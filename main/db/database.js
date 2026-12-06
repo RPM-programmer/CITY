@@ -1,12 +1,13 @@
 const logger = require("custom-color-logs").print;
 const path = require("path");
 const Sequelize = require("sequelize");
-const { canTreatArrayAsAnd } = require("sequelize/lib/utils");
+
 const sequelize = new Sequelize({
   dialect: "sqlite",
   storage: path.join(__dirname, "data.db"),
   logging: false,
 });
+
 const News = sequelize.define("user", {
   id: {
     type: Sequelize.INTEGER,
@@ -19,8 +20,12 @@ const News = sequelize.define("user", {
     allowNull: false,
   },
   text: {
-    type: Sequelize.STRING,
+    type: Sequelize.TEXT,
     allowNull: false,
+  },
+  image: {
+    type: Sequelize.TEXT,
+    allowNull: true,
   },
   date: {
     type: Sequelize.STRING,
@@ -29,29 +34,37 @@ const News = sequelize.define("user", {
 });
 
 sequelize
-  .sync()
-  .then((result) => {
-    console.log(result);
-  })
+  .sync({ alter: true })
+  .then((result) => console.log(result))
   .catch((err) => console.log(err));
-async function create(title, text) {
-  const now = new Date();
-  const day = now.getDate();
-  const month = now.getMonth() + 1;
-  const year = now.getFullYear();
 
-  const formattedDate = `${day}:${month}:${year}`; // Получится "14:11:26"
+async function create(title, text, images = []) {
+  const now = new Date();
+  const formattedDate = `${now.getDate()}:${now.getMonth() + 1}:${now.getFullYear()}`;
+
+  const imageValue =
+    Array.isArray(images) && images.length > 0 ? JSON.stringify(images) : null;
 
   return await News.create({
     date: formattedDate,
     title: title,
     text: text,
+    image: imageValue,
   });
 }
 
 async function getNews() {
   try {
-    return await News.findAll({ raw: true }); // Добавлен return
+    const rows = await News.findAll({ raw: true });
+    return rows.map((row) => {
+      if (!row.image) return { ...row, image: null };
+      try {
+        const parsed = JSON.parse(row.image);
+        return { ...row, image: parsed };
+      } catch {
+        return row;
+      }
+    });
   } catch (err) {
     console.log(
       logger.DatabaseError("Ошибка при поиске новостей", err.message),

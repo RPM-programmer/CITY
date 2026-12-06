@@ -27,6 +27,7 @@ body {
   flex-direction: column;
   gap: 18px;
 }
+
 .card-form-s {
   background: #ffffff;
   width: 100%;
@@ -38,6 +39,7 @@ body {
   flex-direction: column;
   gap: 18px;
 }
+
 .card-form h2 {
   font-size: 22px;
   font-weight: 700;
@@ -55,6 +57,28 @@ body {
   font-size: 14px;
   font-weight: 500;
   color: #4b5563;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.insert-link-btn {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.insert-link-btn:hover {
+  background-color: #eff6ff;
 }
 
 input[type="text"],
@@ -85,6 +109,61 @@ textarea {
   min-height: 120px;
 }
 
+input[type="file"] {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #4b5563;
+  background-color: #f9fafb;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+input[type="file"]:hover {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+
+.image-preview-box {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.image-preview-box img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.remove-img-btn {
+  background-color: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.remove-img-btn:hover {
+  background-color: #fecaca;
+}
+
 button[type="submit"],
 input[type="submit"] {
   margin-top: 6px;
@@ -110,6 +189,7 @@ button[type="submit"]:active,
 input[type="submit"]:active {
   transform: scale(0.99);
 }
+
 input[type="submit"]:disabled {
   background-color: #93c5fd;
   cursor: not-allowed;
@@ -129,6 +209,7 @@ input[type="submit"]:disabled {
 .form-status.error {
   color: #dc2626;
 }
+
 /* Заголовок главной панели */
 .dashboard-header {
   margin-bottom: 6px;
@@ -225,4 +306,144 @@ input[type="submit"]:disabled {
 
 .back-link:hover {
   color: #2563eb;
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.preview-grid img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.preview-item {
+  position: relative;
+  width: 100%;
+  height: 80px;
+}
+
+.preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.remove-single-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(220, 38, 38, 0.9);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.remove-single-btn:hover {
+  background: #b91c1c;
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.preview-item {
+  position: relative;
+  width: 100%;
+  height: 95px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #e5e7eb;
+  transition: border-color 0.2s ease;
+}
+
+.preview-item.status-uploaded {
+  border-color: #16a34a;
+}
+
+.preview-item.status-error {
+  border-color: #dc2626;
+}
+
+.preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Кнопка загрузки в левом верхнем углу миниатюры */
+.upload-single-btn {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(37, 99, 235, 0.92);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.upload-single-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.upload-single-btn.uploaded {
+  background: rgba(22, 163, 74, 0.92);
+  cursor: default;
+}
+
+.upload-single-btn.error {
+  background: rgba(220, 38, 38, 0.92);
+}
+
+/* Кнопка удаления в правом верхнем углу */
+.remove-single-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(17, 24, 39, 0.75);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.remove-single-btn:hover {
+  background: #dc2626;
 }
