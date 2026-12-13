@@ -7,3 +7,4 @@ logs/
 uploads/
 bot/sessions.json
 main/db/data.db
+plug/sequrity/log/
