@@ -1,6 +1,6 @@
 {
   "name": "CITY",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "description": "",
   "main": "index.js",
   "private": true,
@@ -24,7 +24,8 @@
     "sanitize-html": "^2.18.2",
     "sequelize": "^6.37.8",
     "sequelize-game-bank": "^5.1.4",
-    "sqlite3": "^6.0.1"
+    "sqlite3": "^6.0.1",
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "mocha": "^12.0.3",

@@ -9,8 +9,8 @@ const multer = require("multer");
 const fs = require("fs");
 const sanitizeHtml = require("sanitize-html");
 
-app.use(Express.json());
-app.use(Express.urlencoded({ extended: true }));
+//app.use(Express.json());
+//app.use(Express.urlencoded({ extended: true }));
 
 app.use((req, res, next) => {
   if (!req.body) req.body = {};
@@ -57,7 +57,7 @@ app.get("/favicon.ico", async (req, res) => {
   res.sendFile(path.join(__dirname, "..", "src", "image.png"));
 });
 
-app.get("/api/data", async (req, res) => {
+app.get("/api/data", Express.json(), async (req, res) => {
   const newslist = await news.getNews();
   let newsStatus = true;
   if (newslist == null && newslist == undefined) newsStatus = false;
@@ -72,7 +72,7 @@ app.get("/api/data", async (req, res) => {
 });
 
 // Маршрут для поодиночной загрузки фото (по кнопке в углу миниатюры)
-app.post("/news/upload", (req, res) => {
+app.post("/news/upload", Express.json(), (req, res) => {
   upload.single("image")(req, res, (err) => {
     if (err) {
       console.log(logger.ServerError("Ошибка Multer", err.message));
@@ -86,7 +86,7 @@ app.post("/news/upload", (req, res) => {
 });
 
 // Создание новости со списком уже загруженных ссылок на изображения
-app.post("/news/create", async (req, res) => {
+app.post("/news/create", Express.json(), async (req, res) => {
   try {
     if (!req.body || !req.body.title || !req.body.text) {
       return res.status(400).json({ error: "Не заполнены обязательные поля" });
@@ -153,7 +153,7 @@ app.post("/news/create", async (req, res) => {
   }
 });
 
-app.post("/game/set", async (req, res) => {
+app.post("/game/set", Express.json(), async (req, res) => {
   try {
     if (!req.body || !req.body.time || !req.body.date) {
       return res.sendStatus(400);
@@ -168,7 +168,7 @@ app.post("/game/set", async (req, res) => {
   }
 });
 
-app.get("/game/delete", async (req, res) => {
+app.get("/game/delete", Express.json(), async (req, res) => {
   try {
     game.set(true, "", "");
     res.sendStatus(200);
@@ -178,7 +178,7 @@ app.get("/game/delete", async (req, res) => {
   }
 });
 
-app.get("/game/off", async (req, res) => {
+app.get("/game/off", Express.json(), async (req, res) => {
   try {
     game.set(false, "", "");
     res.sendStatus(200);

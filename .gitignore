@@ -4,3 +4,5 @@
 .env
 node_modules/
 logs/
+uploads/
+bot/sessions.json
