@@ -12,7 +12,7 @@ const baseMotdResponse = {
     cache: true,
     motd: [
       "§c§lWE MOVED! §fNew IP: §a§lcrazysurvival.mcsh.gg",
-      "§bEagler: ws://15.235.144.77:10746 §7(Use offline .html file!)",
+      "§bEagler: wss://crazysurvival.promanenko214.workers.dev",
     ],
     icon: false,
     online: 0,

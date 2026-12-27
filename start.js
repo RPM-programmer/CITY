@@ -1,6 +1,7 @@
 const server = require("./main/main.js");
 const plug = require("./plug/plug.js");
 const setupEagler = require("./cs.js");
+const initPhone = require("./phone/init.js");
 const chalk = require("chalk-palette");
 const BANK = require("sequelize-game-bank");
 const MED = require("med-cms");
@@ -48,6 +49,7 @@ cli.register(
     await BANK(server);
     plug(server);
     setupEagler(server);
+    await initPhone(server);
     cli.start(async () => {
       await delay(3000);
       await chalk.logoTextAnimation("CITY—CMS", {

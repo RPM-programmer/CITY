@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CITY Phone & Video Messenger</title>
+    <!-- Tesseract.js для распознавания текста с демонстрации экрана и видео -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #0b1120;
+        color: #f8fafc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      /* Баннер предупреждения Scaptcha AI во время звонка */
+      .scaptcha-call-banner {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #dc2626;
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        z-index: 9999;
+        box-shadow: 0 10px 30px rgba(220, 38, 38, 0.5);
+        border: 1px solid #fca5a5;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 92vw;
+        font-size: 13px;
+      }
+
+      /* Авторизация */
+      .auth-card {
+        background: #1e293b;
+        padding: 32px;
+        border-radius: 16px;
+        width: 360px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      }
+      .auth-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        background: #0f172a;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .auth-tab {
+        flex: 1;
+        padding: 10px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 600;
+      }
+      .auth-tab.active {
+        background: #3b82f6;
+        color: #fff;
+      }
+      .auth-card input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #fff;
+        font-size: 15px;
+      }
+      .btn {
+        background: #3b82f6;
+        color: #fff;
+        border: none;
+        padding: 9px 13px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        transition: 0.15s;
+      }
+      .btn:hover {
+        background: #2563eb;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn-green {
+        background: #10b981;
+      }
+      .btn-green:hover {
+        background: #059669;
+      }
+      .btn-purple {
+        background: #8b5cf6;
+      }
+      .btn-purple:hover {
+        background: #7c3aed;
+      }
+      .btn-amber {
+        background: #d97706;
+      }
+      .btn-amber:hover {
+        background: #b45309;
+      }
+      .btn-red {
+        background: #ef4444;
+      }
+      .btn-red:hover {
+        background: #dc2626;
+      }
+      .btn-ghost {
+        background: #334155;
+        color: #e2e8f0;
+      }
+      .btn-ghost:hover {
+        background: #475569;
+      }
+      .error-text {
+        color: #f87171;
+        font-size: 13px;
+        min-height: 20px;
+        margin-bottom: 8px;
+      }
+
+      /* Основной макет */
+      .app {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        width: 1060px;
+        max-width: 96vw;
+        height: 690px;
+        background: #1e293b;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      }
+
+      /* Левая панель */
+      .sidebar {
+        background: #141d2f;
+        border-right: 1px solid #334155;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+      }
+      .profile-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #334155;
+        gap: 8px;
+      }
+      .my-name {
+        font-weight: 700;
+        font-size: 16px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .online-pill {
+        font-size: 11px;
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        padding: 3px 8px;
+        border-radius: 99px;
+      }
+
+      .notif-banner {
+        margin-top: 10px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid #3b82f6;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .add-friend-box {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .add-friend-box input {
+        flex: 1;
+        padding: 9px 10px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #fff;
+        font-size: 13px;
+      }
+      .toast {
+        font-size: 12px;
+        margin-top: 6px;
+        min-height: 16px;
+        color: #38bdf8;
+      }
+
+      .section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin: 10px 0 8px;
+      }
+      .friends-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .friend-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #1e293b;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .friend-item:hover {
+        background: #263349;
+      }
+      .friend-item.active {
+        border-color: #3b82f6;
+        background: #24344d;
+      }
+      .friend-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #64748b;
+      }
+      .status-dot.online {
+        background: #10b981;
+        box-shadow: 0 0 8px #10b981;
+      }
+      .friend-status-text {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      .unread-badge {
+        background: #ef4444;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 99px;
+      }
+
+      /* Правая панель */
+      .chat-area {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: #1e293b;
+        position: relative;
+        min-height: 0;
+      }
+      .chat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 20px;
+        border-bottom: 1px solid #334155;
+        background: #182234;
+        min-height: 64px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chat-peer-name {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .chat-peer-status {
+        font-size: 12px;
+        color: #94a3b8;
+      }
+      .header-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      /* Видео-экран активного звонка */
+      .call-stage {
+        background: #090d16;
+        border-bottom: 1px solid #334155;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .video-grid {
+        position: relative;
+        width: 100%;
+        max-width: 660px;
+        height: 290px;
+        background: #0f172a;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #334155;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .remote-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+      }
+      .local-video {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        width: 145px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #3b82f6;
+        background: #000;
+        transform: scaleX(-1);
+      }
+      .local-video.screen-mode {
+        transform: none;
+      }
+      .audio-avatar {
+        font-size: 17px;
+        font-weight: 700;
+        color: #94a3b8;
+      }
+      .call-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 660px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .call-info-text {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .call-timer {
+        font-family: monospace;
+        color: #38bdf8;
+        margin-left: 8px;
+      }
+      .call-buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .empty-state {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 15px;
+        text-align: center;
+        padding: 20px;
+      }
+      .messages-box {
+        flex: 1;
+        padding: 18px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        scroll-behavior: smooth;
+        min-height: 0;
+      }
+      .msg-bubble {
+        max-width: 72%;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: #334155;
+        align-self: flex-start;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .msg-bubble.mine {
+        background: #2563eb;
+        align-self: flex-end;
+      }
+      .msg-meta {
+        font-size: 11px;
+        opacity: 0.75;
+        margin-bottom: 3px;
+      }
+
+      .chat-input-bar {
+        display: flex;
+        gap: 10px;
+        padding: 14px 18px;
+        border-top: 1px solid #334155;
+        background: #182234;
+      }
+      .chat-input-bar input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #fff;
+        font-size: 14px;
+      }
+      .special-text {
+        color: #ff9800;
+        font-style: italic;
+        background-color: rgba(255, 152, 0, 0.1);
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+      .green-text {
+        color: #4caf50;
+        background-color: rgba(76, 175, 80, 0.12);
+        padding: 2px 5px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Баннер Scaptcha AI для звонков и демонстрации экрана -->
+    <div id="scaptchaCallBanner" class="scaptcha-call-banner hidden">
+      <span><strong>⚠️ Scaptcha AI:</strong> <span id="scaptchaCallText">Обнаружены признаки мошенничества!</span></span>
+      <button id="closeScaptchaBannerBtn" class="btn btn-ghost" style="padding: 4px 10px; font-size: 12px;">Понятно</button>
+    </div>
+
+    <!-- Экран входа / регистрации -->
+    <div id="authScreen" class="auth-card">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active">Вход</button>
+        <button id="tabRegister" class="auth-tab">Регистрация</button>
+      </div>
+      <input id="authUser" type="text" placeholder="Логин" maxlength="20" />
+      <input id="authPass" type="password" placeholder="Пароль" />
+      <div id="authError" class="error-text"></div>
+      <button id="authSubmit" class="btn" style="width: 100%">
+        Войти в аккаунт
+      </button>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div id="mainApp" class="app hidden">
+      <div class="sidebar">
+        <div class="profile-bar">
+          <div
+            style="display: flex; align-items: center; gap: 8px; min-width: 0"
+          >
+            <span id="myUsername" class="my-name">—</span>
+            <span class="online-pill">В сети</span>
+          </div>
+          <button
+            id="logoutBtn"
+            class="btn btn-ghost"
+            style="padding: 6px 10px; font-size: 12px"
+          >
+            Выйти
+          </button>
+        </div>
+
+        <div id="notifBanner" class="notif-banner hidden">
+          <span>Включить push-уведомления?</span>
+          <button
+            id="enableNotifBtn"
+            class="btn"
+            style="padding: 5px 8px; font-size: 11px"
+          >
+            Да
+          </button>
+        </div>
+
+        <div class="add-friend-box">
+          <input id="friendInput" type="text" placeholder="Логин друга..." />
+          <button id="addFriendBtn" class="btn">+</button>
+        </div>
+        <div id="toastMsg" class="toast"></div>
+
+        <div class="section-title">Мои друзья</div>
+        <div id="friendsList" class="friends-list"></div>
+      </div>
+
+      <!-- Правая часть: звонок + личный чат -->
+      <div class="chat-area">
+        <!-- Панель активного аудио/видео/экран звонка -->
+        <div id="callStage" class="call-stage hidden">
+          <div id="videoGrid" class="video-grid">
+            <video
+              id="remoteVideo"
+              class="remote-video"
+              autoplay
+              playsinline
+            ></video>
+            <video
+              id="localVideo"
+              class="local-video"
+              autoplay
+              playsinline
+              muted
+            ></video>
+            <div id="audioAvatar" class="audio-avatar hidden">
+              Голосовой вызов...
+            </div>
+          </div>
+          <div class="call-bar">
+            <div class="call-info-text">
+              <span id="callState">Вызов</span>: <span id="callTarget">—</span>
+              <span id="callTimer" class="call-timer">00:00</span>
+            </div>
+            <div class="call-buttons">
+              <button id="acceptCallBtn" class="btn btn-green hidden">
+                Ответить
+              </button>
+              <button id="shareScreenBtn" class="btn btn-amber hidden">
+                Экран
+              </button>
+              <button id="toggleCamBtn" class="btn btn-ghost hidden">
+                Камера
+              </button>
+              <button id="muteCallBtn" class="btn btn-ghost hidden">
+                Микрофон
+              </button>
+              <button id="hangupCallBtn" class="btn btn-red">Сброс</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chatHeader" class="chat-header hidden">
+          <div>
+            <div id="chatPeerName" class="chat-peer-name">Имя друга</div>
+            <div id="chatPeerStatus" class="chat-peer-status">Не в сети</div>
+          </div>
+          <div class="header-actions">
+            <button id="audioCallBtn" class="btn btn-green">Звонок</button>
+            <button id="videoCallBtn" class="btn btn-purple">Видео</button>
+            <button id="screenCallBtn" class="btn btn-amber">Экран</button>
+          </div>
+        </div>
+
+        <div id="emptyChat" class="empty-state">
+          Добавьте друга по логину слева и выберите его,<br />чтобы написать в
+          личку, позвонить или показать экран.
+        </div>
+
+        <div id="messagesBox" class="messages-box hidden"></div>
+
+        <form id="msgForm" class="chat-input-bar hidden">
+          <input
+            id="msgInput"
+            type="text"
+            placeholder="Написать личное сообщение..."
+            autocomplete="off"
+          />
+          <button id="msgSendBtn" class="btn" type="submit">Отправить</button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.0";
+
+      // =========================================================================
+      // --- SCAPTCHA AI: ЛОКАЛЬНАЯ ЗАЩИТА НА УСТРОЙСТВЕ ПОЛЬЗОВАТЕЛЯ ---
+      // =========================================================================
+      let textClassifier = null;
+      let speechTranscriber = null;
+      let callVideoScanTimer = null;
+      let callAudioScanTimer = null;
+      let callMediaRecorder = null;
+      let recentSpeechBuffer = "";
+
+      const SCAM_KEYWORDS = [
+        "код из смс",
+        "безопасн",
+        "перевест",
+        "перевед",
+        "перевод",
+        "служба безопасности",
+        "удостоверен",
+        "мвд",
+        "кгб",
+        "нб рб",
+        "три цифр",
+        "cvv",
+        "пароль от",
+        "назовите код",
+        "кредит",
+        "активност",
+        "счету",
+        "счёту",
+        "деньг",
+        "денег",
+      ];
+
+      (async function initScaptchaModels() {
+        try {
+          console.log("Scaptcha AI: загрузка локальных моделей...");
+          textClassifier = await pipeline(
+            "text-classification",
+            "onnx-community/rubert-tiny-toxicity-ONNX",
+          );
+          speechTranscriber = await pipeline(
+            "automatic-speech-recognition",
+            "Xenova/whisper-base",
+          );
+          console.log("Scaptcha AI: модели готовы (Текст + Голос + Экран)");
+        } catch (err) {
+          console.warn("Scaptcha AI: ошибка инициализации моделей:", err);
+        }
+      })();
+
+      async function analyzeTextWithScaptcha(text) {
+        if (!text || text.trim().length < 2) return false;
+        const lower = text.toLowerCase();
+
+        if (SCAM_KEYWORDS.some((word) => lower.includes(word))) {
+          return true;
+        }
+
+        // Порог снижен до 0.55, чтобы нейросеть ловила даже короткие оскорбления ("лох" и др.)
+        if (textClassifier) {
+          try {
+            const res = await textClassifier(text);
+            const top = Array.isArray(res) ? res[0] : res;
+            if (top && top.label !== "non-toxic" && top.score > 0.55) {
+              return true;
+            }
+          } catch {}
+        }
+        return false;
+      }
+
+      function showScaptchaCallBanner(sourceName) {
+        const banner = document.getElementById("scaptchaCallBanner");
+        const textEl = document.getElementById("scaptchaCallText");
+        textEl.textContent = `В канале «${sourceName}» распознаны признаки мошенничества или нецензурная лексика. Не сообщайте коды и не переводите деньги!`;
+        banner.classList.remove("hidden");
+      }
+
+      document.getElementById("closeScaptchaBannerBtn").onclick = () => {
+        document.getElementById("scaptchaCallBanner").classList.add("hidden");
+      };
+
+      function startScaptchaCallMonitor(remoteStream) {
+        stopScaptchaCallMonitor();
+        recentSpeechBuffer = "";
+
+        const remoteVideo = document.getElementById("remoteVideo");
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        callVideoScanTimer = setInterval(async () => {
+          if (
+            !remoteVideo ||
+            remoteVideo.paused ||
+            remoteVideo.videoWidth === 0 ||
+            !window.Tesseract
+          ) {
+            return;
+          }
+          try {
+            canvas.width = remoteVideo.videoWidth;
+            canvas.height = remoteVideo.videoHeight;
+            ctx.drawImage(remoteVideo, 0, 0, canvas.width, canvas.height);
+
+            const {
+              data: { text },
+            } = await window.Tesseract.recognize(canvas, "rus+eng");
+            if (text && text.trim().length > 3) {
+              console.log("[Scaptcha Экран/Видео]:", text.trim());
+              if (await analyzeTextWithScaptcha(text)) {
+                showScaptchaCallBanner("Видео / Демонстрация экрана");
+              }
+            }
+          } catch {}
+        }, 5000);
+
+        const audioTracks = remoteStream.getAudioTracks();
+        if (audioTracks.length > 0 && speechTranscriber) {
+          try {
+            const audioOnlyStream = new MediaStream(audioTracks);
+            callMediaRecorder = new MediaRecorder(audioOnlyStream);
+
+            callMediaRecorder.ondataavailable = async (e) => {
+              if (e.data.size > 0 && speechTranscriber) {
+                const url = URL.createObjectURL(e.data);
+                try {
+                  const res = await speechTranscriber(url, {
+                    language: "russian",
+                    task: "transcribe",
+                  });
+                  if (res.text && res.text.trim().length > 2) {
+                    const chunk = res.text.trim();
+                    console.log("[Scaptcha Голос]:", chunk);
+                    recentSpeechBuffer = (recentSpeechBuffer + " " + chunk).slice(-160);
+                    if (await analyzeTextWithScaptcha(recentSpeechBuffer)) {
+                      showScaptchaCallBanner("Голосовой звонок");
+                      recentSpeechBuffer = "";
+                    }
+                  }
+                } catch {
+                } finally {
+                  URL.revokeObjectURL(url);
+                }
+              }
+            };
+
+            callMediaRecorder.start();
+            callAudioScanTimer = setInterval(() => {
+              if (!callMediaRecorder) return;
+              if (callMediaRecorder.state === "recording") {
+                callMediaRecorder.stop();
+                callMediaRecorder.start();
+              }
+            }, 7000);
+          } catch (err) {
+            console.warn("Не удалось запустить голосовой сканер:", err);
+          }
+        }
+      }
+
+      function stopScaptchaCallMonitor() {
+        if (callVideoScanTimer) {
+          clearInterval(callVideoScanTimer);
+          callVideoScanTimer = null;
+        }
+        if (callAudioScanTimer) {
+          clearInterval(callAudioScanTimer);
+          callAudioScanTimer = null;
+        }
+        if (callMediaRecorder) {
+          try {
+            if (callMediaRecorder.state !== "inactive")
+              callMediaRecorder.stop();
+          } catch {}
+          callMediaRecorder = null;
+        }
+        recentSpeechBuffer = "";
+        document.getElementById("scaptchaCallBanner").classList.add("hidden");
+      }
+
+      // =========================================================================
+      // --- ОСНОВНОЙ КОД МЕССЕНДЖЕРА И WEBRTC ---
+      // =========================================================================
+      const COOKIE_NAME = "city_phone_token";
+
+      function setSessionCookie(token) {
+        const maxAge = 7 * 24 * 60 * 60;
+        document.cookie = `${COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${maxAge}; SameSite=Lax`;
+        localStorage.setItem(COOKIE_NAME, token);
+      }
+
+      function getSessionCookie() {
+        const match = document.cookie.match(
+          new RegExp("(?:^|; )" + COOKIE_NAME + "=([^;]*)"),
+        );
+        if (match) return decodeURIComponent(match[1]);
+        return localStorage.getItem(COOKIE_NAME) || "";
+      }
+
+      function clearSessionCookie() {
+        document.cookie = `${COOKIE_NAME}=; path=/; max-age=0`;
+        localStorage.removeItem(COOKIE_NAME);
+      }
+
+      let audioCtx = null;
+      let ringtoneTimer = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playRingBurst() {
+        try {
+          const ctx = getAudioCtx();
+          const now = ctx.currentTime;
+          [440, 554.37, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.15, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(
+              0.001,
+              now + idx * 0.12 + 0.35,
+            );
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.36);
+          });
+        } catch {}
+      }
+
+      function startRingtone() {
+        stopRingtone();
+        playRingBurst();
+        ringtoneTimer = setInterval(playRingBurst, 2200);
+      }
+
+      function stopRingtone() {
+        if (ringtoneTimer) {
+          clearInterval(ringtoneTimer);
+          ringtoneTimer = null;
+        }
+      }
+
+      function playMessageBeep() {
+        try {
+          const ctx = getAudioCtx();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(780, now);
+          osc.frequency.setValueAtTime(980, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } catch {}
+      }
+
+      function checkNotificationPermission() {
+        if ("Notification" in window && Notification.permission === "default") {
+          document.getElementById("notifBanner").classList.remove("hidden");
+        }
+      }
+
+      document.getElementById("enableNotifBtn").onclick = async () => {
+        if ("Notification" in window) {
+          await Notification.requestPermission();
+          document.getElementById("notifBanner").classList.add("hidden");
+        }
+      };
+
+      function showDesktopNotification(title, body) {
+        if (
+          "Notification" in window &&
+          Notification.permission === "granted" &&
+          document.hidden
+        ) {
+          new Notification(title, { body });
+        }
+      }
+
+      document.addEventListener(
+        "click",
+        () => {
+          try {
+            getAudioCtx();
+          } catch {}
+        },
+        { once: true },
+      );
+
+      const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${wsProtocol}//${location.host}/phone-ws`);
+
+      let authMode = "login";
+      let myName = "";
+      let friends = [];
+      let activeChatUser = null;
+
+      let callPeer = null;
+      let isVideoCall = false;
+      let isScreenSharing = false;
+      let pc = null;
+      let localStream = null;
+      let screenStream = null;
+      let incomingOffer = null;
+      let callSeconds = 0;
+      let callTimer = null;
+      let isMuted = false;
+      let isCamOff = false;
+
+      const rtcConfig = {
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+      };
+
+      function send(obj) {
+        if (ws.readyState === 1) {
+          ws.send(JSON.stringify(obj));
+        }
+      }
+
+      ws.onopen = () => {
+        const savedToken = getSessionCookie();
+        if (savedToken) {
+          send({ type: "auth_token", token: savedToken });
+        }
+      };
+
+      function scrollToBottom(instant = false) {
+        const box = document.getElementById("messagesBox");
+        requestAnimationFrame(() => {
+          if (instant) {
+            box.style.scrollBehavior = "auto";
+            box.scrollTop = box.scrollHeight;
+            box.style.scrollBehavior = "smooth";
+          } else {
+            box.scrollTop = box.scrollHeight;
+          }
+        });
+      }
+
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const authSubmit = document.getElementById("authSubmit");
+      const authError = document.getElementById("authError");
+
+      tabLogin.onclick = () => {
+        authMode = "login";
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        authSubmit.textContent = "Войти в аккаунт";
+        authError.textContent = "";
+      };
+
+      tabRegister.onclick = () => {
+        authMode = "register";
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        authSubmit.textContent = "Создать аккаунт";
+        authError.textContent = "";
+      };
+
+      authSubmit.onclick = () => {
+        send({
+          type: authMode,
+          username: document.getElementById("authUser").value,
+          password: document.getElementById("authPass").value,
+        });
+      };
+
+      document.getElementById("authPass").onkeydown = (e) => {
+        if (e.key === "Enter") authSubmit.click();
+      };
+
+      document.getElementById("logoutBtn").onclick = () => {
+        const token = getSessionCookie();
+        send({ type: "logout", token });
+        clearSessionCookie();
+        endCall(true);
+        myName = "";
+        activeChatUser = null;
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      };
+
+      document.getElementById("addFriendBtn").onclick = () => {
+        const input = document.getElementById("friendInput");
+        if (!input.value.trim()) return;
+        send({ type: "add_friend", username: input.value.trim() });
+        input.value = "";
+      };
+
+      // Отправка сообщения в чат с уникальным вердиктом Scaptcha AI
+      document.getElementById("msgForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("msgInput");
+        const sendBtn = document.getElementById("msgSendBtn");
+        let textToSend = input.value;
+        if (!activeChatUser || !textToSend.trim()) return;
+
+        input.value = "";
+        sendBtn.disabled = true;
+
+        try {
+          const isBad = await analyzeTextWithScaptcha(textToSend);
+          if (isBad) {
+            textToSend +=
+              "--(Scaptcha AI: Нейросеть обнаружила признаки социальной инженерии, давления или нецензурную лексику. Будьте бдительны и не передавайте личные данные!)--";
+          }
+        } catch {}
+
+        send({ type: "private_msg", to: activeChatUser, text: textToSend });
+        sendBtn.disabled = false;
+        input.focus();
+      };
+
+      document.getElementById("audioCallBtn").onclick = () => {
+        if (activeChatUser) startCall(activeChatUser, false, false);
+      };
+      document.getElementById("videoCallBtn").onclick = () => {
+        if (activeChatUser) startCall(activeChatUser, true, false);
+      };
+      document.getElementById("screenCallBtn").onclick = () => {
+        if (activeChatUser) startCall(activeChatUser, true, true);
+      };
+
+      function updatePageTitleBadge() {
+        const totalUnread = friends.reduce(
+          (sum, f) => sum + (f.unread || 0),
+          0,
+        );
+        document.title =
+          totalUnread > 0
+            ? `(${totalUnread}) CITY Phone & Messenger`
+            : "CITY Phone & Video Messenger";
+      }
+
+      ws.onmessage = async (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "token_invalid") {
+          clearSessionCookie();
+        }
+
+        if (msg.type === "auth_error") {
+          authError.textContent = msg.error;
+        }
+
+        if (msg.type === "session_replaced") {
+          clearSessionCookie();
+          alert(msg.error);
+          location.reload();
+        }
+
+        if (msg.type === "auth_ok") {
+          myName = msg.username;
+          if (msg.token) setSessionCookie(msg.token);
+          document.getElementById("myUsername").textContent = myName;
+          document.getElementById("authScreen").classList.add("hidden");
+          document.getElementById("mainApp").classList.remove("hidden");
+          checkNotificationPermission();
+        }
+
+        if (msg.type === "missed_calls" && msg.calls && msg.calls.length > 0) {
+          const summary = msg.calls
+            .map((c) => `• ${c.from} (${c.type} в ${c.time})`)
+            .join("\n");
+          alert(`Пока вас не было в сети, вам звонили:\n${summary}`);
+        }
+
+        if (msg.type === "toast") {
+          const toast = document.getElementById("toastMsg");
+          toast.style.color = msg.error ? "#f87171" : "#34d399";
+          toast.textContent = msg.error || msg.text;
+          setTimeout(() => {
+            toast.textContent = "";
+          }, 3500);
+        }
+
+        if (msg.type === "friends_list") {
+          friends = msg.friends;
+          renderFriends();
+          updateActiveChatHeader();
+          updatePageTitleBadge();
+        }
+
+        if (msg.type === "chat_history" && msg.with === activeChatUser) {
+          const box = document.getElementById("messagesBox");
+          box.innerHTML = "";
+          msg.messages.forEach((m) => appendMessage(m, false));
+          scrollToBottom(true);
+        }
+
+        if (msg.type === "private_msg") {
+          const m = msg.message;
+          const isCurrentChat =
+            (m.from === activeChatUser && m.to === myName) ||
+            (m.from === myName && m.to === activeChatUser);
+
+          if (isCurrentChat) {
+            appendMessage(m, true);
+            if (m.from !== myName) {
+              send({ type: "mark_read", with: m.from });
+            }
+          }
+
+          if (m.from !== myName) {
+            playMessageBeep();
+            showDesktopNotification(`Сообщение от ${m.from}`, m.text);
+          }
+        }
+
+        if (msg.type === "call_offer") {
+          if (pc || callPeer) {
+            return send({ type: "call_reject", to: msg.from });
+          }
+          callPeer = msg.from;
+          isVideoCall = Boolean(msg.video);
+          isScreenSharing = Boolean(msg.screen);
+          incomingOffer = msg.offer;
+
+          const label = isScreenSharing
+            ? "Входящий показ экрана"
+            : isVideoCall
+              ? "Входящий видеозвонок"
+              : "Входящий аудиозвонок";
+
+          showCallStage(label, callPeer, true, isVideoCall || isScreenSharing);
+          startRingtone();
+          showDesktopNotification(label, `Звонит ${callPeer}`);
+        }
+
+        if (msg.type === "call_answer" && pc) {
+          stopRingtone();
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.answer));
+          document.getElementById("callState").textContent = isScreenSharing
+            ? "Демонстрация экрана"
+            : isVideoCall
+              ? "Видеозвонок"
+              : "Разговор";
+          document.getElementById("muteCallBtn").classList.remove("hidden");
+          document.getElementById("shareScreenBtn").classList.remove("hidden");
+          if (isVideoCall && !isScreenSharing)
+            document.getElementById("toggleCamBtn").classList.remove("hidden");
+          startTimer();
+        }
+
+        if (msg.type === "call_mode") {
+          const grid = document.getElementById("videoGrid");
+          const avatar = document.getElementById("audioAvatar");
+          if (msg.hasVideo) {
+            grid.style.height = "290px";
+            avatar.classList.add("hidden");
+          }
+        }
+
+        if (msg.type === "call_ice" && pc && msg.candidate) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+          } catch {}
+        }
+
+        if (
+          msg.type === "call_hangup" ||
+          msg.type === "call_reject" ||
+          msg.type === "call_error"
+        ) {
+          stopRingtone();
+          if (msg.error) alert(msg.error);
+          endCall(false);
+        }
+      };
+
+      function renderFriends() {
+        const listEl = document.getElementById("friendsList");
+        listEl.innerHTML = "";
+
+        friends.forEach((f) => {
+          const item = document.createElement("div");
+          item.className =
+            "friend-item" + (f.username === activeChatUser ? " active" : "");
+          const badgeHtml =
+            f.unread > 0 ? `<span class="unread-badge">${f.unread}</span>` : "";
+          item.innerHTML = `
+          <div class="friend-info">
+            <span class="status-dot ${f.online ? "online" : ""}"></span>
+            <div>
+              <div style="font-weight:600; font-size:14px;">${f.username}</div>
+              <div class="friend-status-text">${f.online ? "В сети" : "Не в сети"}</div>
+            </div>
+          </div>
+          ${badgeHtml}
+        `;
+          item.onclick = () => openChat(f.username);
+          listEl.appendChild(item);
+        });
+      }
+
+      function openChat(username) {
+        activeChatUser = username;
+        renderFriends();
+        updateActiveChatHeader();
+
+        document.getElementById("emptyChat").classList.add("hidden");
+        document.getElementById("chatHeader").classList.remove("hidden");
+        document.getElementById("messagesBox").classList.remove("hidden");
+        document.getElementById("msgForm").classList.remove("hidden");
+
+        send({ type: "get_history", with: username });
+      }
+
+      function updateActiveChatHeader() {
+        if (!activeChatUser) return;
+        const friend = friends.find((f) => f.username === activeChatUser);
+        const isOnline = friend ? friend.online : false;
+
+        document.getElementById("chatPeerName").textContent = activeChatUser;
+        const statusEl = document.getElementById("chatPeerStatus");
+        statusEl.textContent = isOnline
+          ? "В сети"
+          : "Не в сети (сообщения и звонки доставятся при входе)";
+        statusEl.style.color = isOnline ? "#34d399" : "#94a3b8";
+
+        document.getElementById("audioCallBtn").disabled = false;
+        document.getElementById("videoCallBtn").disabled = false;
+        document.getElementById("screenCallBtn").disabled = false;
+      }
+
+      function appendMessage(m, shouldScroll = true) {
+        const box = document.getElementById("messagesBox");
+        const div = document.createElement("div");
+        div.className = "msg-bubble" + (m.from === myName ? " mine" : "");
+        div.innerHTML = `<div class="msg-meta">${m.from} • ${m.time}</div><div></div>`;
+
+        let formattedText = m.text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+        formattedText = formattedText.replace(
+          /--\((.*?)\)--/gs,
+          '<br><br><br><h5><i class="special-text">$1</i></h5>',
+        );
+
+        formattedText = formattedText.replace(
+          /\(--(.*?)--\)/gs,
+          '<br><br><br><h5><i class="green-text">$1</i></h5>',
+        );
+
+        div.lastChild.innerHTML = formattedText;
+
+        box.appendChild(div);
+        if (shouldScroll) scrollToBottom(false);
+      }
+
+      async function setupPeer(target, withVideo, withScreen) {
+        const localVideo = document.getElementById("localVideo");
+        localStream = new MediaStream();
+
+        if (withScreen) {
+          if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getDisplayMedia
+          ) {
+            throw new Error("Ваш браузер не поддерживает демонстрацию экрана");
+          }
+          screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: false,
+          });
+          const screenTrack = screenStream.getVideoTracks()[0];
+          localStream.addTrack(screenTrack);
+          localVideo.srcObject = screenStream;
+          localVideo.classList.add("screen-mode");
+
+          screenTrack.onended = () => {
+            stopScreenShareInCall();
+          };
+        }
+
+        if (withVideo && !withScreen) {
+          try {
+            const camAudioStream = await navigator.mediaDevices.getUserMedia({
+              audio: true,
+              video: { width: { ideal: 640 }, height: { ideal: 480 } },
+            });
+            camAudioStream.getTracks().forEach((t) => localStream.addTrack(t));
+            localVideo.srcObject = localStream;
+            localVideo.classList.remove("screen-mode");
+          } catch (camErr) {
+            const audioOnly = await navigator.mediaDevices.getUserMedia({
+              audio: true,
+            });
+            audioOnly.getTracks().forEach((t) => localStream.addTrack(t));
+            localVideo.srcObject = null;
+          }
+        } else {
+          try {
+            const audioStream = await navigator.mediaDevices.getUserMedia({
+              audio: true,
+            });
+            audioStream.getTracks().forEach((t) => localStream.addTrack(t));
+          } catch (micErr) {
+            console.warn("Микрофон недоступен, продолжаем без голоса:", micErr);
+          }
+        }
+
+        if (!withVideo && !withScreen) {
+          localVideo.srcObject = null;
+        }
+
+        pc = new RTCPeerConnection(rtcConfig);
+        localStream
+          .getTracks()
+          .forEach((track) => pc.addTrack(track, localStream));
+
+        pc.ontrack = (e) => {
+          const remoteVideo = document.getElementById("remoteVideo");
+          remoteVideo.srcObject = e.streams[0];
+          if (e.track.kind === "video") {
+            document.getElementById("videoGrid").style.height = "290px";
+            document.getElementById("audioAvatar").classList.add("hidden");
+          }
+          startScaptchaCallMonitor(e.streams[0]);
+        };
+
+        pc.onicecandidate = (e) => {
+          if (e.candidate) {
+            send({ type: "call_ice", to: target, candidate: e.candidate });
+          }
+        };
+      }
+
+      async function startCall(target, withVideo, withScreen) {
+        if (callPeer) return;
+
+        const friend = friends.find((f) => f.username === target);
+        if (friend && !friend.online) {
+          send({
+            type: "call_offer",
+            to: target,
+            offer: null,
+            video: withVideo,
+            screen: withScreen,
+          });
+          return;
+        }
+
+        callPeer = target;
+        isVideoCall = withVideo;
+        isScreenSharing = withScreen;
+
+        const label = withScreen
+          ? "Показ экрана..."
+          : withVideo
+            ? "Видеовызов..."
+            : "Аудиовызов...";
+        showCallStage(label, target, false, withVideo || withScreen);
+
+        try {
+          await setupPeer(target, withVideo, withScreen);
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          send({
+            type: "call_offer",
+            to: target,
+            offer,
+            video: withVideo,
+            screen: withScreen,
+          });
+        } catch (err) {
+          alert("Не удалось запустить звонок: " + err.message);
+          endCall(false);
+        }
+      }
+
+      document.getElementById("shareScreenBtn").onclick = async () => {
+        if (!pc || !callPeer) return;
+        if (isScreenSharing) {
+          await stopScreenShareInCall();
+          return;
+        }
+
+        try {
+          screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+          });
+          const screenTrack = screenStream.getVideoTracks()[0];
+          const videoSender = pc
+            .getSenders()
+            .find((s) => s.track && s.track.kind === "video");
+
+          if (videoSender) {
+            await videoSender.replaceTrack(screenTrack);
+          } else {
+            pc.addTrack(screenTrack, localStream);
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            send({
+              type: "call_offer",
+              to: callPeer,
+              offer,
+              video: true,
+              screen: true,
+            });
+          }
+
+          isScreenSharing = true;
+          const localVideo = document.getElementById("localVideo");
+          localVideo.srcObject = screenStream;
+          localVideo.classList.remove("hidden");
+          localVideo.classList.add("screen-mode");
+          document.getElementById("videoGrid").style.height = "290px";
+          document.getElementById("audioAvatar").classList.add("hidden");
+          document.getElementById("shareScreenBtn").textContent = "Стоп экран";
+          document.getElementById("shareScreenBtn").style.background =
+            "#ef4444";
+
+          send({ type: "call_mode", to: callPeer, hasVideo: true });
+
+          screenTrack.onended = () => stopScreenShareInCall();
+        } catch (err) {
+          console.warn("Демонстрация экрана отменена:", err);
+        }
+      };
+
+      async function stopScreenShareInCall() {
+        if (!isScreenSharing) return;
+        if (screenStream) {
+          screenStream.getTracks().forEach((t) => t.stop());
+          screenStream = null;
+        }
+        isScreenSharing = false;
+
+        const btn = document.getElementById("shareScreenBtn");
+        btn.textContent = "Экран";
+        btn.style.background = "";
+
+        const camTrack = localStream
+          ? localStream.getVideoTracks().find((t) => t.readyState === "live")
+          : null;
+        const videoSender = pc
+          ? pc.getSenders().find((s) => s.track && s.track.kind === "video")
+          : null;
+        const localVideo = document.getElementById("localVideo");
+        localVideo.classList.remove("screen-mode");
+
+        if (camTrack && videoSender) {
+          await videoSender.replaceTrack(camTrack);
+          localVideo.srcObject = localStream;
+        } else {
+          localVideo.srcObject = null;
+          localVideo.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("acceptCallBtn").onclick = async () => {
+        if (!incomingOffer || !callPeer) return;
+        stopRingtone();
+        document.getElementById("acceptCallBtn").classList.add("hidden");
+        document.getElementById("muteCallBtn").classList.remove("hidden");
+        document.getElementById("shareScreenBtn").classList.remove("hidden");
+        if (isVideoCall && !isScreenSharing)
+          document.getElementById("toggleCamBtn").classList.remove("hidden");
+        document.getElementById("callState").textContent = isScreenSharing
+          ? "Демонстрация экрана"
+          : isVideoCall
+            ? "Видеозвонок"
+            : "Разговор";
+
+        try {
+          const replyWithCam = isVideoCall && !isScreenSharing;
+          await setupPeer(callPeer, replyWithCam, false);
+          await pc.setRemoteDescription(
+            new RTCSessionDescription(incomingOffer),
+          );
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          send({ type: "call_answer", to: callPeer, answer });
+          incomingOffer = null;
+          startTimer();
+        } catch (err) {
+          alert("Ошибка при ответе на звонок: " + err.message);
+          endCall(true);
+        }
+      };
+
+      document.getElementById("hangupCallBtn").onclick = () => endCall(true);
+
+      document.getElementById("muteCallBtn").onclick = () => {
+        if (!localStream) return;
+        isMuted = !isMuted;
+        localStream.getAudioTracks().forEach((t) => (t.enabled = !isMuted));
+        const btn = document.getElementById("muteCallBtn");
+        btn.textContent = isMuted ? "Вкл. микр." : "Микрофон";
+        btn.style.background = isMuted ? "#eab308" : "";
+      };
+
+      document.getElementById("toggleCamBtn").onclick = () => {
+        if (!localStream) return;
+        isCamOff = !isCamOff;
+        localStream.getVideoTracks().forEach((t) => (t.enabled = !isCamOff));
+        const btn = document.getElementById("toggleCamBtn");
+        btn.textContent = isCamOff ? "Вкл. камеру" : "Камера";
+        btn.style.background = isCamOff ? "#eab308" : "";
+      };
+
+      function endCall(notify) {
+        stopRingtone();
+        stopScaptchaCallMonitor();
+        if (notify && callPeer) send({ type: "call_hangup", to: callPeer });
+        if (pc) {
+          pc.close();
+          pc = null;
+        }
+        if (screenStream) {
+          screenStream.getTracks().forEach((t) => t.stop());
+          screenStream = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach((t) => t.stop());
+          localStream = null;
+        }
+
+        document.getElementById("remoteVideo").srcObject = null;
+        document.getElementById("localVideo").srcObject = null;
+
+        callPeer = null;
+        incomingOffer = null;
+        isVideoCall = false;
+        isScreenSharing = false;
+        isMuted = false;
+        isCamOff = false;
+        clearInterval(callTimer);
+
+        document.getElementById("callStage").classList.add("hidden");
+        document.getElementById("acceptCallBtn").classList.add("hidden");
+
+        const muteBtn = document.getElementById("muteCallBtn");
+        muteBtn.classList.add("hidden");
+        muteBtn.textContent = "Микрофон";
+        muteBtn.style.background = "";
+
+        const camBtn = document.getElementById("toggleCamBtn");
+        camBtn.classList.add("hidden");
+        camBtn.textContent = "Камера";
+        camBtn.style.background = "";
+
+        const scrBtn = document.getElementById("shareScreenBtn");
+        scrBtn.classList.add("hidden");
+        scrBtn.textContent = "Экран";
+        scrBtn.style.background = "";
+      }
+
+      function showCallStage(state, target, isIncoming, hasVisual) {
+        document.getElementById("callStage").classList.remove("hidden");
+        document.getElementById("callState").textContent = state;
+        document.getElementById("callTarget").textContent = target;
+        document.getElementById("callTimer").textContent = "00:00";
+        document
+          .getElementById("acceptCallBtn")
+          .classList.toggle("hidden", !isIncoming);
+
+        const grid = document.getElementById("videoGrid");
+        const remoteVideo = document.getElementById("remoteVideo");
+        const localVideo = document.getElementById("localVideo");
+        const avatar = document.getElementById("audioAvatar");
+
+        if (hasVisual) {
+          grid.style.height = "290px";
+          remoteVideo.classList.remove("hidden");
+          localVideo.classList.remove("hidden");
+          avatar.classList.add("hidden");
+        } else {
+          grid.style.height = "76px";
+          remoteVideo.classList.remove("hidden");
+          localVideo.classList.add("hidden");
+          avatar.classList.remove("hidden");
+          avatar.textContent = `${state}: ${target}`;
+        }
+      }
+
+      function startTimer() {
+        callSeconds = 0;
+        clearInterval(callTimer);
+        callTimer = setInterval(() => {
+          callSeconds++;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+          const s = String(callSeconds % 60).padStart(2, "0");
+          document.getElementById("callTimer").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>

@@ -187,5 +187,5 @@ app.get("/game/off", Express.json(), async (req, res) => {
     res.sendStatus(500);
   }
 });
-
+app.httpServer = require("./../plug/sequrity/scamGuardServer.js")(app);
 module.exports = app;
